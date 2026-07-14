@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>VTECH - Segurança Inteligente</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Roboto:wght@400;500;700&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ==========================================================================
+           0. CONFIGURAÇÕES GERAIS, RESET E VARIÁVEIS
+           ========================================================================== */
+        :root {
+            --p3-primary-blue: #0d59e4;
+            --p3-dark-blue: #0A2540;
+            --p3-max-width: 1280px;
+            --p5-bg-dark-blue: #030a16;
+            --p5-bg-footer: #020710;
+            --p5-primary-blue: #1b6ef3;
+            --p5-border-color: rgba(255, 255, 255, 0.15);
+            --p5-input-bg: rgba(255, 255, 255, 0.03);
+            --p5-text-muted: #a3b3c5;
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+
+        html { 
+            scroll-behavior: smooth; 
+            font-size: 16px; 
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            width: 100%;
+        }
+
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+        }
+
+        /* Logos */
+        .p1-logo-image { 
+            height: 60px; 
+            width: auto; 
+            max-width: 200px; 
+            display: block; 
+            object-fit: contain; 
+        }
+
+        .p5-footer-logo-image, 
+        .p5-footer-section img { 
+            height: 52px; 
+            width: auto; 
+            max-width: 200px; 
+            display: block; 
+            object-fit: contain; 
+            margin-bottom: 20px; 
+        }
+
+        /* Indicators */
+        .p1-blue-indicator { 
+            display: flex; 
+            justify-content: center; 
+            gap: 4px; 
+            margin: 0 auto 40px auto; 
+        }
+        .p1-blue-indicator span { 
+            height: 3px; 
+            background-color: #0056e2; 
+            display: inline-block; 
+        }
+        .p1-blue-indicator span.long { 
+            width: 35px; 
+            border-radius: 2px; 
+        }
+        .p1-blue-indicator span.short { 
+            width: 6px; 
+            border-radius: 2px; 
+        }
+
+        /* ==========================================================================
+           1. COMPONENTES FLUTUANTES E PLAYER CUSTOMIZADO
+           ========================================================================== */
+        /* WhatsApp Floating Button */
+        .floating-whatsapp-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: #25D366;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            z-index: 9999;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: whatsapp-pulse 2s infinite;
+        }
+        .floating-whatsapp-btn:hover {
+            transform: scale(1.1);
+            background-color: #20ba5a;
+        }
+        @keyframes whatsapp-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        /* Video Player Container */
+        .custom-video-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+        }
+        .custom-video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        /* Overlay Big Play Button */
+        .video-big-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background-color: rgba(13, 110, 253, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.7);
+        }
+        .video-big-play-btn.paused {
+            animation: pulse-animation 1.6s infinite ease-in-out;
+            opacity: 1;
+            visibility: visible;
+        }
+        .video-big-play-btn.playing {
+            opacity: 0;
+            visibility: hidden;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+        .video-big-play-btn i {
+            color: white;
+            font-size: 24px;
+            margin-left: 4px;
+        }
+        @keyframes pulse-animation {
+            0% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.7); }
+            70% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 15px rgba(13, 110, 253, 0); }
+            100% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(13, 110, 253, 0); }
+        }
+
+        /* Controls Bar */
+        .video-controls-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            padding: 10px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 20;
+        }
+        .custom-video-container:hover .video-controls-bar,
+        .custom-video-container.paused .video-controls-bar {
+            opacity: 1;
+        }
+
+        /* Progress Bar */
+        .progress-area {
+            width: 100%;
+            height: 5px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            transition: height 0.1s;
+        }
+        .progress-area:hover { 
+            height: 8px; 
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #0d6efd;
+            border-radius: 5px;
+            position: relative;
+        }
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%) scale(0);
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.1s;
+        }
+        .progress-area:hover .progress-bar::after { 
+            transform: translateY(-50%) scale(1); 
+        }
+
+        /* Controls Buttons Row */
+        .controls-buttons-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #fff;
+        }
+        .controls-left, 
+        .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .control-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+        }
+        .control-btn:hover { 
+            color: #0d6efd; 
+        }
+        .time-display {
+            font-size: 12px;
+            font-weight: 500;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        /* ==========================================================================
+           2. TOPO, NAV E HEADER
+           ========================================================================== */
+        .p1-header-wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .p1-top-bar {
+            background-color: #0251E0; 
+            color: #ffffff; 
+            padding: 10px 5%;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            font-size: 12px; 
+            font-weight: 500;
+        }
+        .p1-top-bar-left span { 
+            margin-right: 15px; 
+            display: inline-block; 
+        }
+        .social-header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .social-header-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .social-header-btn:hover {
+            background-color: #ffffff;
+            color: #0056e2;
+            transform: translateY(-1px);
+        }
+        .social-header-btn i {
+            font-size: 14px;
+        }
+        .p1-main-header {
+            background-color: #ffffff; 
+            padding: 15px 5%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            position: relative; 
+            z-index: 100;
+        }
+        .p1-logo-container { 
+            display: flex; 
+            align-items: center; 
+        }
+        .p1-nav-container { 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+        }
+        .p1-main-menu { 
+            display: flex; 
+            list-style: none; 
+            gap: 20px; 
+            margin: 0; 
+            padding: 0; 
+        }
+        .p1-main-menu a { 
+            text-decoration: none; 
+            color: #1e293b; 
+            font-size: 14px; 
+            font-weight: 600; 
+            transition: color 0.2s; 
+            white-space: nowrap; 
+        }
+        .p1-main-menu a:hover, 
+        .p1-main-menu a.active { 
+            color: #0056e2; 
+        }
+        .p1-search-icon { 
+            color: #1e293b; 
+            cursor: pointer; 
+            font-size: 16px; 
+            padding: 0 10px; 
+        }
+        .p1-btn-budget {
+            background-color: #0056e2; 
+            color: #ffffff; 
+            padding: 10px 20px; 
+            border-radius: 4px; 
+            text-decoration: none;
+            font-size: 13px; 
+            font-weight: 600; 
+            transition: background-color 0.2s; 
+            white-space: nowrap;
+        }
+        .p1-btn-budget:hover { 
+            background-color: #0045b5; 
+        }
+        .p1-mobile-toggle {
+            display: none;
+            font-size: 24px;
+            color: #0056e2;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        /* ==========================================================================
+           3. HERO SLIDER (TOPO)
+           ========================================================================== */
+        .p1-hero-container-slider { 
+            position: relative; 
+            width: 100%; 
+            height: 85vh; 
+            min-height: 500px; 
+            max-height: 800px; 
+            overflow: hidden; 
+        }
+        .p1-hero-slider-wrapper { 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+        }
+        .p1-hero-section {
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-size: cover; 
+            background-position: center center;
+            display: flex; 
+            align-items: center; 
+            padding: 0 5%; 
+            opacity: 0; 
+            visibility: hidden;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s ease-in-out; 
+            z-index: 1;
+        }
+        .p1-hero-section.active { 
+            opacity: 1; 
+            visibility: visible; 
+            z-index: 2; 
+        }
+        .p1-hero-section::before {
+            content: ''; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.5) 60%, transparent 100%); 
+            z-index: 1;
+        }
+        .p1-hero-content {
+            position: relative; 
+            z-index: 2; 
+            max-width: 640px; 
+            color: #ffffff;
+            transform: translateY(20px); 
+            transition: transform 0.8s ease-in-out;
+        }
+        .p1-hero-section.active .p1-hero-content { 
+            transform: translateY(0); 
+        }
+        .p1-hero-content h1 { 
+            font-size: clamp(28px, 5vw, 48px); 
+            font-weight: 700; 
+            line-height: 1.2; 
+            margin-bottom: 20px; 
+        }
+        .p1-hero-content p { 
+            font-size: clamp(14px, 2vw, 16px); 
+            font-weight: 400; 
+            line-height: 1.6; 
+            color: #f1f5f9; 
+            margin-bottom: 30px; 
+        }
+        .p1-btn-contact-hero {
+            display: inline-block; 
+            background-color: #ffffff; 
+            color: #0f172a; 
+            padding: 14px 32px; 
+            border-radius: 4px;
+            text-decoration: none; 
+            font-size: 14px; 
+            font-weight: 700; 
+            transition: background-color 0.2s;
+        }
+        .p1-btn-contact-hero:hover { 
+            background-color: #e2e8f0; 
+        }
+        
+        .p1-slider-arrow {
+            position: absolute; 
+            top: 50%; 
+            transform: translateY(-50%); 
+            width: 44px; 
+            height: 44px;
+            background-color: rgba(0, 86, 226, 0.6); 
+            color: #ffffff; 
+            display: flex; 
+            align-items: center;
+            justify-content: center; 
+            text-decoration: none; 
+            z-index: 10; 
+            font-size: 14px; 
+            border-radius: 4px;
+            transition: background-color 0.2s, transform 0.2s; 
+            cursor: pointer;
+        }
+        .p1-slider-arrow:hover { 
+            background-color: #0056e2; 
+        }
+        .p1-arrow-left { left: 20px; }
+        .p1-arrow-right { right: 20px; }
+        
+        .p1-hero-slider-dots { 
+            position: absolute; 
+            bottom: 30px; 
+            left: 5%; 
+            z-index: 10; 
+            display: flex; 
+            gap: 10px; 
+        }
+        .p1-hero-slider-dot {
+            width: 30px; 
+            height: 3px; 
+            background-color: rgba(255, 255, 255, 0.3); 
+            border-radius: 2px;
+            cursor: pointer; 
+            transition: background-color 0.3s;
+        }
+        .p1-hero-slider-dot.active { 
+            background-color: #0056e2; 
+        }
+
+        /* ==========================================================================
+           4. SEÇÃO POR QUE ESCOLHER A VTECH & SOBRE NÓS
+           ========================================================================== */
+        .p1-main-content-wrapper {
+            position: relative; 
+            z-index: 20; 
+            margin: -40px 5% 0 5%; 
+            background-color: #ffffff;
+            border-radius: 8px 8px 0 0; 
+            padding: 40px 20px 60px 20px; 
+            box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.04); 
+            text-align: center;
+        }
+        .p1-section-tag { 
+            font-size: 12px; 
+            font-weight: 700; 
+            color: #0056e2; 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px; 
+            display: block; 
+            margin-bottom: 10px; 
+        }
+        .p1-section-title { 
+            font-size: clamp(24px, 4vw, 32px); 
+            font-weight: 700; 
+            color: #000000; 
+            margin-bottom: 15px; 
+            letter-spacing: -0.5px; 
+        }
+
+        /* Benefício Cards */
+        .p1-cards-container { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 20px; 
+            margin-bottom: 60px; 
+        }
+        .p1-benefit-card {
+            position: relative; 
+            background-color: #ffffff; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 8px; 
+            padding: 30px 20px;
+            text-align: left; 
+            overflow: hidden; 
+            z-index: 1; 
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .p1-benefit-card:hover { 
+            background-color: #000000; 
+            border-color: #000000; 
+            transform: translateY(-8px); 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); 
+        }
+        .p1-card-header-box { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 25px; 
+        }
+        .p1-card-icon-i { 
+            font-size: 36px; 
+            color: #0056e2; 
+            transition: all 0.4s ease; 
+        }
+        .p1-benefit-card:hover .p1-card-icon-i { 
+            transform: scale(1.1); 
+            color: #ffffff; 
+        }
+        .p1-card-number { 
+            font-size: 18px; 
+            font-weight: 800; 
+            color: #cbd5e1; 
+            font-family: 'Inter', sans-serif; 
+            transition: color 0.4s ease; 
+        }
+        .p1-benefit-card:hover .p1-card-number { 
+            color: #0056e2; 
+        }
+        .p1-benefit-card h3 { 
+            font-size: 17px; 
+            font-weight: 700; 
+            color: #0f172a; 
+            margin-bottom: 12px; 
+            transition: color 0.4s ease; 
+        }
+        .p1-benefit-card:hover h3 { 
+            color: #ffffff; 
+        }
+        .p1-benefit-card p { 
+            font-size: 13px; 
+            color: #64748b; 
+            line-height: 1.6; 
+            transition: color 0.4s ease; 
+        }
+        .p1-benefit-card:hover p { 
+            color: #94a3b8; 
+        }
+
+        /* Experience Container */
+        .p1-experience-container { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 40px; 
+            align-items: center; 
+            text-align: left; 
+        }
+        .p1-experience-content .p1-section-title { 
+            line-height: 1.2; 
+        }
+        .p1-indicator-left { 
+            justify-content: flex-start; 
+            margin: 15px 0 25px 0; 
+        }
+        .p1-experience-content p { 
+            font-size: 14px; 
+            color: #64748b; 
+            line-height: 1.7; 
+            margin-bottom: 25px; 
+        }
+        .p1-btn-more {
+            display: inline-block; 
+            background-color: #0056e2; 
+            color: #ffffff; 
+            padding: 12px 30px; 
+            border-radius: 4px;
+            text-decoration: none; 
+            font-size: 13px; 
+            font-weight: 700; 
+            transition: background-color 0.2s;
+        }
+        .p1-btn-more:hover { 
+            background-color: #0045b5; 
+        }
+        .p1-experience-image { 
+            width: 100%; 
+            border-radius: 6px; 
+            overflow: hidden; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.06); 
+        }
+
+        /* ==========================================================================
+           5. HERO ESCURO E SOLUÇÕES (SERVIÇOS)
+           ========================================================================== */
+        .p2-hero-section {
+            position: relative; 
+            background: linear-gradient(135deg, #0b1528 0%, #060a12 100%);
+            /* Alterado para a imagem local do ChatGPT que estava anteriormente na seção Projetos */
+            background-image: linear-gradient(to right, rgba(11, 21, 40, 0.95), rgba(6, 10, 18, 0.92)), url('imagem/ChatGPT\ Image\ 31\ de\ mai.\ de\ 2026\,\ 17_20_02.png');
+            background-size: cover; 
+            background-position: center; 
+            padding: 80px 0 140px 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+        }
+        .p2-hero-container { 
+            width: 100%; 
+            max-width: 1140px; 
+            margin: 0 auto; 
+            padding: 0 20px; 
+            display: flex; 
+            align-items: center; 
+            gap: 50px; 
+        }
+        .p2-hero-video-wrapper {
+            flex: 1; 
+            position: relative; 
+            border-radius: 8px; 
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+            aspect-ratio: 16 / 10;
+            background: #000; 
+            height: auto; 
+            max-height: 400px; 
+            width: 100%;
+        }
+        .p2-hero-content { 
+            flex: 1; 
+            color: #ffffff; 
+        }
+        .p2-hero-tag { 
+            color: #0056ff; 
+            font-size: 13px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            margin-bottom: 10px; 
+            display: block; 
+        }
+        .p2-hero-title { 
+            font-size: clamp(28px, 4vw, 38px); 
+            font-weight: 700; 
+            line-height: 1.2; 
+            margin-bottom: 20px; 
+            color: #ffffff; 
+        }
+        .p2-hero-description { 
+            font-size: 15px; 
+            line-height: 1.7; 
+            color: #a3b3c5; 
+            max-width: 480px; 
+        }
+
+        /* Floating Cards Container */
+        .p2-floating-container {
+            max-width: 1140px; 
+            margin: -60px auto 0 auto; 
+            padding: 0 20px; 
+            position: relative; 
+            z-index: 30;
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 20px;
+        }
+        .p2-floating-card {
+            background-color: #ffffff; 
+            border-radius: 10px; 
+            padding: 25px 30px; 
+            display: flex; 
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08); 
+            transition: transform 0.3s ease;
+            flex-direction: column; 
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .p2-floating-card:hover { 
+            transform: translateY(-5px); 
+        }
+        .p2-card-left-content { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            width: 100%; 
+        }
+        .p2-card-icon-box { 
+            color: #0056ff; 
+            font-size: 28px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .p2-card-title { 
+            font-size: 18px; 
+            font-weight: 700; 
+            color: #1a202c; 
+            margin-bottom: 5px; 
+        }
+        .p2-card-text { 
+            font-size: 13px; 
+            color: #64748b; 
+            line-height: 1.5; 
+        }
+
+        /* Services Solution Grid */
+        .p2-solutions-section { 
+            padding: 80px 0; 
+            background-color: #ffffff; 
+        }
+        .p2-solutions-header { 
+            text-align: center; 
+            margin-bottom: 50px; 
+            padding: 0 20px; 
+        }
+        .p2-solutions-tag { 
+            color: #0056ff; 
+            font-size: 13px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            margin-bottom: 10px; 
+            display: block; 
+        }
+        .p2-solutions-main-title { 
+            font-size: clamp(24px, 4vw, 32px); 
+            font-weight: 700; 
+            color: #1a202c; 
+        }
+        .p2-solutions-subtitle {
+            font-size: 15px;
+            color: #64748b;
+            max-width: 700px;
+            margin: 15px auto 0 auto;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+        .p2-solutions-grid { 
+            max-width: 1140px; 
+            margin: 40px auto 0 auto; 
+            padding: 0 20px; 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 30px; 
+            width: 100%; 
+        }
+        .p2-solution-box {
+            position: relative; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 12px; 
+            padding: 40px 25px; 
+            text-align: center;
+            overflow: visible; 
+            transition: all 0.4s ease-in-out; 
+            background-color: #ffffff; 
+            z-index: 1;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .p2-solution-box::before {
+            content: ''; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            border-radius: 11px;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.9)), var(--bg-image);
+            background-size: cover; 
+            background-position: center; 
+            opacity: 0; 
+            transition: opacity 0.4s ease-in-out; 
+            z-index: -1;
+        }
+        .p2-solution-icon-wrapper { 
+            width: auto; 
+            height: auto; 
+            color: #0056b3; 
+            margin-bottom: 20px; 
+            transition: all 0.3s ease; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .p2-solution-icon-wrapper img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            filter: invert(37%) sepia(98%) saturate(1240%) hue-rotate(190deg) brightness(95%) contrast(95%);
+            transition: filter 0.3s ease;
+        }
+        .p2-solution-box-title { 
+            font-size: 1.25rem; 
+            font-weight: 700; 
+            color: #1e293b; 
+            margin: 0 0 10px 0; 
+            transition: color 0.3s ease; 
+        }
+        .p2-solution-box-text { 
+            font-size: 0.9rem; 
+            color: #64748b; 
+            line-height: 1.6; 
+            margin: 0 0 15px 0; 
+            transition: color 0.3s ease; 
+        }
+        .p2-solution-btn {
+            position: absolute; 
+            bottom: -20px; 
+            width: 40px; 
+            height: 40px; 
+            background-color: #0056b3; 
+            color: #ffffff;
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 0.9rem;
+            opacity: 0; 
+            transform: scale(0.6); 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 12px rgba(0, 86, 179, 0.4); 
+            cursor: pointer; 
+            z-index: 2;
+        }
+        .p2-solution-box:hover { 
+            transform: translateY(-6px); 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25); 
+            border-color: #0056b3; 
+        }
+        .p2-solution-box:hover::before { 
+            opacity: 1; 
+        }
+        .p2-solution-box:hover .p2-solution-box-title, 
+        .p2-solution-box:hover .p2-solution-box-text { 
+            color: #ffffff; 
+        }
+        .p2-solution-box:hover .p2-solution-icon-wrapper img {
+            filter: brightness(0) invert(1);
+        }
+        .p2-solution-box:hover .p2-solution-btn { 
+            opacity: 1; 
+            transform: scale(1); 
+        }
+
+        /* ==========================================================================
+           6. SEÇÃO INSTAGRAM E PROJETOS FULL-WIDTH
+           ========================================================================== */
+        .p3-hero-outer {
+            width: 100%;
+            background-image: linear-gradient(135deg, rgba(13, 88, 228, 0.34) 0%, rgba(10, 37, 64, 0.35) 100%), url('imagem/ChatGPT\ Image\ 31\ de\ mai.\ de\ 2026\,\ 17_58_23.png');
+            background-color: var(--p3-primary-blue); 
+            background-size: cover; 
+            background-position: center; 
+            padding: 60px 0; 
+            position: relative;
+        }
+        .p3-hero-inner { 
+            max-width: var(--p3-max-width); 
+            margin: 0 auto; 
+            padding: 0 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            color: #ffffff; 
+            gap: 30px; 
+        }
+        .p3-hero-content { max-width: 600px; }
+        .p3-hero-tag { 
+            font-size: 12px; 
+            margin-bottom: 8px; 
+            opacity: 0.9; 
+            font-weight: 500; 
+        }
+        .p3-hero-content h1 { 
+            font-size: clamp(24px, 4vw, 34px); 
+            font-weight: 700; 
+            line-height: 1.2; 
+            margin-bottom: 12px; 
+        }
+        .p3-title-dash-group { 
+            display: flex; 
+            gap: 4px; 
+            margin-bottom: 15px; 
+        }
+        .p3-dash-main { 
+            width: 30px; 
+            height: 3px; 
+            background-color: #ffffff; 
+            border-radius: 2px; 
+        }
+        .p3-dash-dot { 
+            width: 6px; 
+            height: 3px; 
+            background-color: rgba(255, 255, 255, 0.6); 
+            border-radius: 2px; 
+        }
+        .p3-hero-description { 
+            font-size: 14px; 
+            line-height: 1.6; 
+            font-weight: 500; 
+            opacity: 0.95; 
+        }
+        .p3-btn-saiba-mais {
+            display: inline-block; 
+            background-color: #ffffff; 
+            color: var(--p3-primary-blue); 
+            padding: 12px 30px;
+            border-radius: 4px; 
+            font-weight: 700; 
+            font-size: 13px; 
+            text-decoration: none; 
+            margin-top: 10px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1); 
+            transition: opacity 0.2s;
+        }
+        .p3-btn-saiba-mais:hover { 
+            opacity: 0.9; 
+        }
+
+        .p3-gallery-section { 
+            max-width: var(--p3-max-width); 
+            margin: 0 auto; 
+            padding: 50px 20px 40px 20px; 
+            width: 100%; 
+        }
+        .p3-gallery-carousel { 
+            width: 100%; 
+            position: relative; 
+        }
+
+        /* Working Process Section (Full-Width Split) */
+        .cftv-hero-section { 
+            display: flex; 
+            width: 100%; 
+            margin: 0; 
+            overflow: hidden; 
+            background-color: #ffffff; 
+        }
+        .cftv-hero-left-wrapper { 
+            width: 50%; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .cftv-hero-left-image { 
+            width: 100%; 
+            height: 100%; 
+            flex: 1; 
+            background: url('imagem/foto2.PNG') center center / cover no-repeat; 
+            min-height: 300px; 
+        }
+        .cftv-blue-bar {
+            width: 100%; 
+            background-color: #0056e2; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between;
+            padding: 20px 5%; 
+            min-height: 70px; 
+            gap: 15px;
+        }
+        .cftv-blue-bar-content { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            flex: 1; 
+        }
+        .cftv-blue-bar-icon { 
+            width: 36px; 
+            height: 36px; 
+            background-color: rgba(255, 255, 255, 0.18); 
+            border-radius: 6px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            flex-shrink: 0; 
+        }
+        .cftv-blue-bar-icon svg { 
+            width: 18px; 
+            height: 18px; 
+            fill: #ffffff; 
+        }
+        .cftv-blue-bar h3 { 
+            color: #ffffff; 
+            font-size: 13px; 
+            font-weight: 600; 
+            line-height: 1.4; 
+            margin: 0; 
+        }
+        .cftv-btn-white {
+            background-color: #ffffff; 
+            color: #0056e2; 
+            padding: 8px 20px; 
+            border-radius: 4px;
+            font-size: 12px; 
+            font-weight: 700; 
+            text-decoration: none; 
+            white-space: nowrap; 
+            border: none; 
+            cursor: pointer; 
+            flex-shrink: 0;
+        }
+        
+        .cftv-hero-right {
+            width: 50%;
+            /* Removido gradiente de imagem e definido apenas a cor sólida para neutralizar o fundo */
+            background-color: #0a1628; 
+            padding: 40px 5%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center;
+        }
+        .cftv-hero-right .subtitle { 
+            color: #0056e2; 
+            font-size: 11px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px; 
+            margin-bottom: 10px; 
+            display: block; 
+        }
+        .cftv-hero-right h2 { 
+            color: #ffffff; 
+            font-size: clamp(22px, 3vw, 30px); 
+            font-weight: 700; 
+            line-height: 1.3; 
+            margin-bottom: 10px; 
+        }
+        .cftv-indicator-lines { 
+            display: flex; 
+            gap: 3px; 
+            margin-bottom: 20px; 
+        }
+        .cftv-indicator-lines span { 
+            height: 3px; 
+            background-color: #0056e2; 
+            border-radius: 2px; 
+        }
+        .cftv-indicator-lines span:nth-child(1) { width: 25px; }
+        .cftv-indicator-lines span:nth-child(2) { width: 6px; }
+        .cftv-indicator-lines span:nth-child(3) { width: 3px; }
+        .cftv-hero-right .description { 
+            color: #c5d0e0; 
+            font-size: 13px; 
+            line-height: 1.6; 
+            margin-bottom: 25px; 
+        }
+        .cftv-feature-item { 
+            display: flex; 
+            align-items: flex-start; 
+            margin-bottom: 20px; 
+            gap: 15px; 
+        }
+        .cftv-feature-icon {
+            width: 36px; 
+            height: 36px; 
+            background-color: rgba(13, 89, 228, 0.2); 
+            border-radius: 50%;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            flex-shrink: 0; 
+            border: 1px solid rgba(13, 89, 228, 0.4);
+        }
+        .cftv-feature-icon svg { 
+            width: 16px; 
+            height: 16px; 
+            fill: #4da3ff; 
+        }
+        .cftv-feature-text h3 { 
+            color: #ffffff; 
+            font-size: 15px; 
+            font-weight: 700; 
+            margin-bottom: 4px; 
+        }
+        .cftv-feature-text p { 
+            color: #b0c1d9; 
+            font-size: 12px; 
+            line-height: 1.5; 
+            margin: 0; 
+        }
+
+        /* ==========================================================================
+           7. SEÇÃO DE ABAS INTERATIVAS (CFTV ONLINE)
+           ========================================================================== */
+        .cctv-section { 
+            padding: 60px 0; 
+            background-color: #ffffff; 
+        }
+        .cctv-section .container { 
+            max-width: 1280px; 
+            margin: 0 auto; 
+            padding: 0 20px; 
+        }
+        .cctv-section .section-header { 
+            text-align: center; 
+            margin-bottom: 30px; 
+        }
+        .cctv-section .section-header .subtitle { 
+            color: #0d6efd; 
+            font-weight: 600; 
+            font-size: 13px; 
+            text-transform: uppercase; 
+        }
+        .cctv-section .section-header h2 { 
+            font-size: clamp(24px, 4vw, 36px); 
+            font-weight: 700; 
+            color: #0b1c3f; 
+            margin-top: 8px; 
+            margin-bottom: 12px; 
+        }
+        .cctv-section .section-header .header-desc { 
+            font-size: 15px; 
+            color: #64748b; 
+            font-weight: 500; 
+            margin-top: 5px; 
+            margin-bottom: 15px; 
+        }
+        .cctv-section .header-line { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        .cctv-section .header-line span { 
+            width: 40px; 
+            height: 3px; 
+            background-color: #0d6efd; 
+            display: inline-block; 
+            position: relative; 
+        }
+        .cctv-section .header-line span::after { 
+            content: ''; 
+            position: absolute; 
+            right: -8px; 
+            top: 0; 
+            width: 5px; 
+            height: 3px; 
+            background-color: #0d6efd; 
+        }
+
+        /* Tab Cards Structure */
+        .cctv-section .tabs-container { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 15px; 
+            margin-bottom: 40px; 
+        }
+        .cctv-section .tab-card {
+            background: #fff; 
+            border: 1px solid #ededed; 
+            border-radius: 6px; 
+            padding: 20px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+        }
+        .cctv-section .tab-card svg { 
+            width: 24px; 
+            height: 24px; 
+            fill: #0d6efd; 
+            transition: fill 0.3s; 
+        }
+        .cctv-section .tab-card span { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: #0d6efd; 
+            transition: color 0.3s; 
+        }
+        .cctv-section .tab-card.active { 
+            background-color: #0d6efd; 
+            border-color: #0d6efd; 
+        }
+        .cctv-section .tab-card.active svg { 
+            fill: #ffffff; 
+        }
+        .cctv-section .tab-card.active span { 
+            color: #ffffff; 
+        }
+
+        /* Tab Content Panel */
+        .cctv-section .tab-content { 
+            display: none; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 40px; 
+            align-items: center; 
+            animation: fadeIn 0.5s ease; 
+            margin-bottom: 40px; 
+        }
+        .cctv-section .tab-content.active { 
+            display: grid; 
+        }
+        .cctv-section .layout-left .media-container { order: 1; }
+        .cctv-section .layout-left .text-container { order: 2; }
+        .cctv-section .layout-right .text-container { order: 1; }
+        .cctv-section .layout-right .media-container { order: 2; }
+
+        .cctv-section .media-container {
+            position: relative; 
+            width: 100%; 
+            height: 350px; 
+            border-radius: 8px; 
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+            background-color: #f0f0f0;
+        }
+        .cctv-section .media-container img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+        }
+        
+        .cctv-section .text-container h3 { 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: #0b1c3f; 
+            margin-bottom: 15px; 
+        }
+        .cctv-section .text-container .description { 
+            font-size: 14px; 
+            line-height: 1.7; 
+            color: #7e8492; 
+            margin-bottom: 20px; 
+        }
+        .cctv-section .text-container h4 { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: #0b1c3f; 
+            margin-bottom: 12px; 
+        }
+        .cctv-section .features-list { 
+            list-style: none; 
+            margin-bottom: 25px; 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 10px; 
+        }
+        .cctv-section .features-list li { 
+            font-size: 13px; 
+            color: #555861; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            margin-bottom: 0; 
+        }
+        .cctv-section .features-list li svg { 
+            width: 12px; 
+            height: 12px; 
+            fill: #0d6efd; 
+            flex-shrink: 0; 
+        }
+        .cctv-section .btn-contact { 
+            display: inline-block; 
+            background-color: #0d6efd; 
+            color: #fff; 
+            padding: 12px 25px; 
+            border-radius: 4px; 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 13px; 
+            transition: background-color 0.3s; 
+        }
+        .cctv-section .btn-contact:hover { 
+            background-color: #0b5ed7; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* Features Horizontal Bar inside CCTV */
+        .vtech-features-bar-container {
+            width: 100%;
+            background-color: transparent;
+            border-top: 1px solid #ededed;
+            padding: 24px 0 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        .vtech-feature-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        .vtech-features-bar-icon {
+            color: #0d6efd;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 40px;
+        }
+        .vtech-feature-bar-text h3 {
+            color: #0b1c3f;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            white-space: nowrap;
+        }
+        .vtech-feature-bar-text p {
+            color: #64748b;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        .vtech-bar-divider {
+            width: 1px;
+            height: 32px;
+            background-color: #ededed;
+            flex-shrink: 0;
+            margin: 0 5px;
+        }
+        .vtech-item-button-row {
+            flex: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .vtech-feature-bar-sub-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .vtech-btn-contract-now {
+            background-color: #0d6efd;
+            color: #ffffff;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: background-color 0.2s ease;
+        }
+        .vtech-btn-contract-now i {
+            font-size: 14px;
+        }
+        .vtech-btn-contract-now:hover {
+            background-color: #0b5ed7;
+        }
+
+        /* ==========================================================================
+           8. FORMULÁRIO DE CONTATO INTEGRADOR E RODAPÉ
+           ========================================================================== */
+        .p5-combined-section { 
+            background-color: var(--p5-bg-dark-blue); 
+            padding: 60px 5% 0 5%; 
+            color: #ffffff; 
+            position: relative; 
+        }
+        .p5-separator-line { 
+            width: 100vw; 
+            height: 6px; 
+            background-color: #ffffff; 
+            display: block; 
+            margin: 0; 
+            border: none; 
+            position: relative; 
+            left: 50%; 
+            transform: translateX(-50%); 
+        }
+        
+        .p5-form-container { 
+            max-width: 700px; 
+            margin: 0 auto 60px auto; 
+            text-align: center; 
+        }
+        .p5-form-tag { 
+            color: var(--p5-primary-blue); 
+            font-size: 11px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px; 
+            display: block; 
+            margin-bottom: 10px; 
+        }
+        .p5-form-title { 
+            font-size: clamp(24px, 4vw, 32px); 
+            font-weight: 700; 
+            margin-bottom: 12px; 
+        }
+        .p5-indicator-center { 
+            display: flex; 
+            justify-content: center; 
+            gap: 4px; 
+            margin-bottom: 30px; 
+        }
+        .p5-indicator-center span { 
+            height: 3px; 
+            background-color: var(--p5-primary-blue); 
+            display: inline-block; 
+            border-radius: 2px; 
+        }
+        .p5-indicator-center span.long { width: 30px; }
+        .p5-indicator-center span.short { width: 5px; }
+        
+        /* Form Technical Fields */
+        .p5-contact-form { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+        }
+        .p5-form-row { 
+            display: flex; 
+            gap: 15px; 
+        }
+        .p5-form-group { 
+            flex: 1; 
+            position: relative; 
+        }
+        .p5-form-group i { 
+            position: absolute; 
+            left: 15px; 
+            top: 50%; 
+            transform: translateY(-50%); 
+            color: var(--p5-text-muted); 
+            font-size: 14px; 
+            pointer-events: none; 
+        }
+        .p5-form-group i.fa-comment-dots { 
+            top: 20px; 
+            transform: none; 
+        }
+        .p5-input-field {
+            width: 100%; 
+            background-color: var(--p5-input-bg); 
+            border: 1px solid var(--p5-border-color); 
+            border-radius: 4px;
+            padding: 14px 15px 14px 40px; 
+            color: #ffffff; 
+            font-family: 'Montserrat', sans-serif; 
+            font-size: 13px; 
+            font-weight: 500;
+            outline: none; 
+            transition: border-color 0.3s;
+        }
+        .p5-input-field:focus { 
+            border-color: var(--p5-primary-blue); 
+            background-color: rgba(255, 255, 255, 0.05); 
+        }
+        .p5-textarea-field { 
+            height: 120px; 
+            resize: none; 
+        }
+        .p5-btn-submit {
+            background-color: var(--p5-primary-blue); 
+            color: #ffffff; 
+            border: none; 
+            padding: 14px 30px;
+            font-family: 'Montserrat', sans-serif; 
+            font-size: 13px; 
+            font-weight: 700; 
+            border-radius: 4px;
+            cursor: pointer; 
+            align-self: center; 
+            transition: background-color 0.2s; 
+            box-shadow: 0 4px 15px rgba(27, 110, 243, 0.3);
+        }
+        .p5-btn-submit:hover { 
+            background-color: #0b5cd4; 
+        }
+        
+        /* Footer Grid Structure */
+        .p5-main-footer { 
+            padding-top: 60px; 
+            display: grid; 
+            grid-template-columns: 1.3fr 1fr 1fr 1.1fr; 
+            gap: 30px; 
+            text-align: left; 
+            margin-bottom: 40px; 
+        }
+        .p5-footer-section h4 { 
+            font-size: 14px; 
+            font-weight: 700; 
+            margin-bottom: 20px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            color: #ffffff; 
+        }
+        .p5-about-text { 
+            color: var(--p5-text-muted); 
+            font-size: 12px; 
+            line-height: 1.5; 
+            margin: 12px 0; 
+        }
+        .p5-footer-col-offset { 
+            margin-top: 45px; 
+        }
+        .p5-social-icons { 
+            display: flex; 
+            gap: 10px; 
+        }
+        .p5-social-link {
+            width: 32px; 
+            height: 32px; 
+            background-color: rgba(255, 255, 255, 0.05); 
+            border-radius: 4px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: #ffffff; 
+            text-decoration: none; 
+            font-size: 13px; 
+            transition: background-color 0.2s;
+        }
+        .p5-social-link:hover { 
+            background-color: var(--p5-primary-blue); 
+        }
+        .p5-footer-menu { 
+            list-style: none; 
+        }
+        .p5-footer-menu li { 
+            margin-bottom: 10px; 
+        }
+        .p5-footer-menu a { 
+            color: var(--p5-text-muted); 
+            text-decoration: none; 
+            font-size: 13px; 
+            font-weight: 500; 
+            transition: color 0.2s; 
+        }
+        .p5-footer-menu a:hover { 
+            color: var(--p5-primary-blue); 
+        }
+        .p5-contact-info-list { 
+            list-style: none; 
+        }
+        .p5-contact-info-list li { 
+            display: flex; 
+            align-items: flex-start; 
+            gap: 12px; 
+            color: var(--p5-text-muted); 
+            font-size: 13px; 
+            line-height: 1.5; 
+            margin-bottom: 12px; 
+        }
+        .p5-contact-info-list i { 
+            color: var(--p5-primary-blue); 
+            font-size: 14px; 
+            margin-top: 2px; 
+        }
+        .p5-newsletter-desc { 
+            color: var(--p5-text-muted); 
+            font-size: 13px; 
+            line-height: 1.5; 
+            margin-bottom: 15px; 
+        }
+        .p5-newsletter-form { 
+            display: flex; 
+            position: relative; 
+        }
+        .p5-newsletter-input {
+            width: 100%; 
+            background-color: rgba(0, 0, 0, 0.2); 
+            border: 1px solid var(--p5-border-color); 
+            border-radius: 4px;
+            padding: 12px 50px 12px 15px; 
+            color: #ffffff; 
+            font-family: 'Montserrat', sans-serif; 
+            font-size: 12px; 
+            outline: none;
+        }
+        .p5-newsletter-input:focus { 
+            border-color: var(--p5-primary-blue); 
+        }
+        .p5-btn-newsletter {
+            position: absolute; 
+            right: 0; 
+            top: 0; 
+            height: 100%; 
+            width: 45px; 
+            background-color: var(--p5-primary-blue);
+            color: #ffffff; 
+            border: none; 
+            border-radius: 0 4px 4px 0; 
+            cursor: pointer; 
+            font-size: 12px; 
+            transition: background-color 0.2s;
+        }
+        .p5-btn-newsletter:hover { 
+            background-color: #0b5cd4; 
+        }
+
+        /* Copyright Bottom Bar */
+        .p5-copyright-bar { 
+            border-top: 1px solid var(--p5-border-color); 
+            padding-top: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            font-size: 11px; 
+            color: var(--p5-text-muted); 
+            font-weight: 500; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+        }
+        .p5-copyright-links { 
+            display: flex; 
+            gap: 20px; 
+        }
+        .p5-copyright-links a { 
+            color: var(--p5-text-muted); 
+            text-decoration: none; 
+            transition: color 0.2s; 
+        }
+        .p5-copyright-links a:hover { 
+            color: var(--p5-primary-blue); 
+        }
+
+        /* ==========================================================================
+           9. MEDIA QUERIES (RESPONSIVIDADE COMPLETA)
+           ========================================================================== */
+        @media (max-width: 1200px) {
+            .vtech-features-bar-container {
+                grid-template-columns: repeat(2, 1fr);
+                display: grid;
+                gap: 25px;
+                padding: 30px;
+                border-top: none;
+            }
+            .vtech-bar-divider { display: none; }
+            .vtech-item-button-row { flex: none; grid-column: span 2; }
+        }
+
+        @media (max-width: 1140px) {
+            .p1-cards-container { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 1024px) {
+            .p5-main-footer { grid-template-columns: 1fr 1fr; }
+            .p5-footer-col-offset { margin-top: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .p1-top-bar { flex-direction: column; gap: 8px; text-align: center; padding: 8px 5%; }
+            .p1-top-bar-left span { margin-right: 10px; font-size: 11px; }
+            .social-header-buttons { margin-top: 5px; }
+            .p1-main-header { flex-direction: row; justify-content: space-between; padding: 15px 5%; }
+            .p1-logo-container { margin-right: auto; }
+            .p1-mobile-toggle { display: block; margin-left: 15px; order: 3; }
+            
+            /* Mobile Drawer Navigation Menu */
+            .p1-nav-container {
+                position: fixed; 
+                top: 0; 
+                right: -100%; 
+                width: 80%; 
+                max-width: 300px; 
+                height: 100vh;
+                background-color: #ffffff; 
+                flex-direction: column; 
+                align-items: flex-start;
+                padding: 80px 20px 20px 20px; 
+                box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+                transition: right 0.3s ease-in-out; 
+                z-index: 1000; 
+                gap: 0;
+            }
+            .p1-nav-container.active { right: 0; }
+            .p1-main-menu { flex-direction: column; width: 100%; gap: 0; margin-bottom: 20px; }
+            .p1-main-menu li { width: 100%; border-bottom: 1px solid #f1f5f9; }
+            .p1-main-menu a { display: block; padding: 15px 0; font-size: 16px; }
+            .p1-search-icon { display: none; }
+            .p1-btn-budget { width: 100%; text-align: center; margin-top: 10px; }
+
+            .p1-menu-overlay {
+                position: fixed; 
+                top: 0; 
+                left: 0; 
+                width: 100%; 
+                height: 100%;
+                background: rgba(0,0,0,0.5); 
+                z-index: 999; 
+                opacity: 0; 
+                visibility: hidden;
+                transition: opacity 0.3s;
+            }
+            .p1-menu-overlay.active { opacity: 1; visibility: visible; }
+            
+            /* Sections Structuring Adaptive Layouts */
+            .p1-hero-container-slider { height: 70vh; min-height: 450px; }
+            .p1-hero-content { text-align: center; padding: 0 10px; }
+            .p1-slider-arrow { display: none; }
+            .p1-hero-slider-dots { bottom: 20px; left: 50%; transform: translateX(-50%); }
+            .p1-main-content-wrapper { margin: -30px 3% 0 3%; padding: 30px 15px 40px 15px; }
+            .p1-cards-container { grid-template-columns: 1fr; gap: 20px; }
+            .p1-experience-container { grid-template-columns: 1fr; text-align: center; gap: 30px; }
+            .p1-indicator-left { justify-content: center; }
+            .p1-experience-image { order: -1; margin-bottom: 10px; }
+            .p2-hero-container { flex-direction: column; text-align: center; gap: 30px; }
+            .p2-hero-video-wrapper { width: 100%; height: auto; aspect-ratio: 16/9; }
+            .p2-hero-description { margin: 0 auto; }
+            .p2-floating-container { grid-template-columns: 1fr; margin-top: -40px; }
+            .p2-solutions-grid { grid-template-columns: 1fr; }
+            .p3-hero-inner { flex-direction: column; text-align: center; gap: 20px; }
+            .p3-title-dash-group { justify-content: center; }
+            .cftv-hero-section { flex-direction: column; }
+            .cftv-hero-left-wrapper, .cftv-hero-right { width: 100%; }
+            .cftv-hero-left-image { height: 250px; }
+            .cftv-blue-bar { flex-direction: column; text-align: center; padding: 15px; gap: 10px; }
+            .cftv-blue-bar-content { justify-content: center; }
+            .cftv-hero-right { padding: 30px 5%; }
+            .cctv-section .tabs-container { grid-template-columns: 1fr; }
+            .cctv-section .tab-content { grid-template-columns: 1fr; gap: 25px; }
+            .cctv-section .layout-left .media-container, .cctv-section .layout-right .media-container { order: 1; }
+            .cctv-section .layout-left .text-container, .cctv-section .layout-right .text-container { order: 2; }
+            .cctv-section .media-container { height: 250px; }
+            .cctv-section .features-list { grid-template-columns: 1fr; }
+            .vtech-features-bar-container { grid-template-columns: 1fr; }
+            .vtech-item-button-row { grid-column: span 1; flex-direction: column; align-items: flex-start; gap: 20px; }
+            .vtech-btn-contract-now { width: 100%; justify-content: center; }
+        }
+
+        @media (max-width: 480px) {
+            .p1-hero-content h1 { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="p1-menu-overlay" id="menuOverlay"></div>
+
+    <a href="https://wa.me/5517981397628?text=Olá, gostaria de saber mais sobre segurança." target="_blank" class="floating-whatsapp-btn" title="Fale conosco no WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <div class="p1-header-wrapper">
+        <div class="p1-top-bar">
+            <div class="p1-top-bar-left">
+                <span><i class="fa-solid fa-phone" style="margin-right:6px; color:#ffffff;"></i> +55 (17) 98139-7628</span>
+                <span><i class="fa-solid fa-envelope" style="margin-right:6px; color:#ffffff;"></i> contato@vtechriopreto.com.br</span>
+            </div>
+            <div class="p1-top-bar-right social-header-buttons">
+                <a href="https://www.instagram.com/vtechriopreto/" target="_blank" class="social-header-btn">
+                    <i class="fa-brands fa-instagram"></i>
+                </a>
+                <a href="https://www.facebook.com/vtechriopreto/?locale=pt_BR" target="_blank" class="social-header-btn">
+                    <i class="fa-brands fa-facebook-f"></i>
+                </a>
+            </div>
+        </div>
+
+        <header class="p1-main-header">
+            <div class="p1-logo-container">
+                <img src="imagem/logotipo.png" alt="VTECH Logo" class="p1-logo-image">
+            </div>
+            
+            <button class="p1-mobile-toggle" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <nav class="p1-nav-container" id="navContainer">
+                <ul class="p1-main-menu">
+                    <li><a href="#" class="active">Home</a></li>
+                    <li><a href="#about">Sobre Nós</a></li>
+                    <li><a href="#solutions">Soluções</a></li>
+                    <li><a href="#projects">Casos</a></li>
+                    <li><a href="#contact">Contato</a></li>
+                </ul>
+                <div class="p1-search-icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <a href="https://wa.me/5517981397628?text=Olá, gostaria de solicitar um orçamento." target="_blank" class="p1-btn-budget">Orçamento</a>
+            </nav>
+        </header>
+    </div>
+
+    <div class="p1-hero-container-slider">
+        <div class="p1-hero-slider-wrapper">
+            <div class="p1-hero-section active" style="background-image: url('imagem/Create_a_horizontal_corporate_image_for_a_brazilia_delpmaspu\ \(1\)\ \(1\).png');">
+                <div class="p1-hero-content">
+                    <h1>Segurança Inteligente para Proteger o que Realmente Importa.</h1>
+                    <p>Soluções completas em segurança eletrônica para residências, empresas e condomínios.</p>
+                    <a href="https://wa.me/5517981397628?text=Olá, quero conhecer as soluções da VTECH." target="_blank" class="p1-btn-contact-hero">Conhecer Soluções</a>
+                </div>
+            </div>
+            <div class="p1-hero-section" style="background-image: url('imagem/Create_a_horizontal_corporate_image_for_a_brazilia_delpmaspu\ \(2\).png');">
+                <div class="p1-hero-content">
+                    <h1>Engenharia de Segurança Sob Medida</h1>
+                    <p>Desenvolvimento e integração completa de sistemas complexos de controle, CFTV e mitigação de riscos críticos.</p>
+                    <a href="https://wa.me/5517981397628?text=Olá, gostaria de falar com um especialista." target="_blank" class="p1-btn-contact-hero">Falar com Especialista</a>
+                </div>
+            </div>
+        </div>
+        <a href="#" class="p1-slider-arrow p1-arrow-left" id="p1PrevSlide"><i class="fa-solid fa-chevron-left"></i></a>
+        <a href="#" class="p1-slider-arrow p1-arrow-right" id="p1NextSlide"><i class="fa-solid fa-chevron-right"></i></a>
+        <div class="p1-hero-slider-dots">
+            <span class="p1-hero-slider-dot active" data-index="0"></span>
+            <span class="p1-hero-slider-dot" data-index="1"></span>
+        </div>
+    </div>
+
+    <main class="p1-main-content-wrapper" id="about">
+        <span class="p1-section-tag">Por que</span>
+        <h2 class="p1-section-title">Por que escolher a VTECH</h2>
+        <div class="p1-blue-indicator">
+            <span class="long"></span>
+            <span class="short"></span>
+        </div>
+
+        <div class="p1-cards-container">
+            <div class="p1-benefit-card">
+                <div class="p1-card-header-box">
+                    <i class="fa-solid fa-microchip p1-card-icon-i"></i>
+                    <span class="p1-card-number">01</span>
+                </div>
+                <h3>Monitoramento 24/7</h3>
+                <p>Acompanhamento contínuo dos sistemas de segurança com resposta rápida em caso de ocorrências e maior tranquilidade para sua família ou empresa.</p>
+            </div>
+            <div class="p1-benefit-card">
+                <div class="p1-card-header-box">
+                    <i class="fa-solid fa-bolt p1-card-icon-i"></i>
+                    <span class="p1-card-number">02</span>
+                </div>
+                <h3>Tecnologia Avançada</h3>
+                <p>Equipamentos modernos e soluções integradas que unem câmeras, alarmes, sensores e controle de acesso em uma única plataforma.</p>
+            </div>
+            <div class="p1-benefit-card">
+                <div class="p1-card-header-box">
+                    <i class="fa-solid fa-brain p1-card-icon-i"></i>
+                    <span class="p1-card-number">03</span>
+                </div>
+                <h3>Controle de Acesso</h3>
+                <p>Gestão inteligente de entradas e saídas com portaria remota, tags, cartões e aplicativos, garantindo mais segurança e praticidade.</p>
+            </div>
+            <div class="p1-benefit-card">
+                <div class="p1-card-header-box">
+                    <i class="fa-solid fa-user-shield p1-card-icon-i"></i>
+                    <span class="p1-card-number">04</span>
+                </div>
+                <h3>Portaria Remota</h3>
+                <p>Monitoramento inteligente de entradas e saídas por portaria remota, com atendimento em tempo real, abertura de acessos à distância e comunicação integrada, garantindo mais segurança, controle e praticidade.</p>
+            </div>
+        </div>
+
+        <div class="p1-experience-container">
+            <div class="p1-experience-content">
+                <span class="p1-section-tag">Sobre nós</span>
+                <h2 class="p1-section-title">Experiência e Confiança</h2>
+                <div class="p1-blue-indicator p1-indicator-left">
+                    <span class="long"></span>
+                    <span class="short"></span>
+                </div>
+                <p>Especialista em Portaria Remota, Monitoramento 24 Horas e Segurança Eletrônica, oferecemos tecnologia avançada, atendimento especializado e acompanhamento contínuo para garantir a segurança de condomínios, empresas e residências com eficiência e confiabilidade.</p>
+                <a href="https://wa.me/5517981397628?text=Olá, gostaria de saber mais sobre a VTECH." target="_blank" class="p1-btn-more">Saiba mais</a>
+            </div>
+            <div class="p1-experience-image">
+                <img src="imagem/img seguranca.png" alt="Prédio Comercial Protegido">
+            </div>
+        </div>
+    </main>
+
+    <section class="p2-hero-section">
+        <div class="p2-hero-container">
+            <div class="p2-hero-video-wrapper custom-video-container paused" id="heroVideoWrapper">
+                <video id="heroVideoElement" playsinline preload="none" poster="imagem/Gemini_Generated_Image_6mk2n16mk2n16mk2.png">
+                    <source src="video/videoplayback.mp4" type="video/mp4">
+                    Seu navegador não suporta o elemento de vídeo.
+                </video>
+                <div class="video-big-play-btn paused" id="heroBigPlayBtn">
+                    <i class="fa-solid fa-play"></i>
+                </div>
+                <div class="video-controls-bar">
+                    <div class="progress-area" id="heroProgressArea">
+                        <div class="progress-bar" id="heroProgressBar"></div>
+                    </div>
+                    <div class="controls-buttons-row">
+                        <div class="controls-left">
+                            <button class="control-btn" id="heroPlayPauseBtn"><i class="fa-solid fa-play"></i></button>
+                            <button class="control-btn" id="heroVolumeBtn"><i class="fa-solid fa-volume-high"></i></button>
+                            <span class="time-display" id="heroTimeDisplay">0:00 / 0:00</span>
+                        </div>
+                        <div class="controls-right">
+                            <button class="control-btn" id="heroFullscreenBtn"><i class="fa-solid fa-expand"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p2-hero-content">
+                <span class="p2-hero-tag">sobre nós</span>
+                <h2 class="p2-hero-title">Nossas Soluções em Segurança</h2>
+                <p class="p2-hero-description">A segurança moderna vai muito além de equipamentos isolados. Desenvolvemos soluções integradas que unem tecnologia, monitoramento e controle para garantir mais proteção e tranquilidade.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="p2-floating-container" id="solutions">
+        <div class="p2-floating-card">
+            <div class="p2-card-left-content">
+                <div class="p2-card-icon-box"><i class="fa-solid fa-building"></i></div>
+                <div class="p2-card-text-wrapper">
+                    <h4 class="p2-card-title">Segurança para Empresas</h4>
+                    <p class="p2-card-text">Soluções para comércios, indústrias e escritórios, com CFTV, monitoramento, alarmes e controle de acesso integrados.</p>
+                </div>
+            </div>
+        </div>
+        <div class="p2-floating-card">
+            <div class="p2-card-left-content">
+                <div class="p2-card-icon-box"><i class="fa-solid fa-house-chimney"></i></div>
+                <div class="p2-card-text-wrapper">
+                    <h4 class="p2-card-title">Segurança Residencial</h4>
+                    <p class="p2-card-text">Mais proteção para sua casa com câmeras, alarmes, acesso remoto e acompanhamento pelo celular em tempo real.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="p2-solutions-section">
+        <div class="p2-solutions-header">
+            <span class="p2-solutions-tag">Nossos Serviços</span>
+            <h2 class="p2-solutions-main-title">Soluções que trabalham juntas pela sua segurança</h2>
+            <p class="p2-solutions-subtitle">Tecnologia integrada e atendimento especializado para proteger pessoas, patrimônios e operações em todos os momentos</p>
+        </div>
+        
+        <div class="p2-solutions-grid">
+            <div class="p2-solution-box" style="--bg-image: url('imagem/ChatGPT\ Image\ 31\ de\ mai.\ de\ 2026\,\ 19_24_46.png');">
+                <div class="p2-solution-icon-wrapper">
+                    <img src="icon/i1-Photoroom.png" alt="Ícone Monitoramento">
+                </div>
+                <h3 class="p2-solution-box-title">Monitoramento</h3>
+                <p class="p2-solution-box-text">Central especializada acompanhando seus sistemas 24 horas por dia, 7 dias por semana.</p>
+                <a href="https://wa.me/5517981397628?text=Tenho interesse em Sistemas de CFTV HD." target="_blank" class="p2-solution-btn"><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="p2-solution-box" style="--bg-image: url('imagem/ChatGPT\ Image\ 31\ de\ mai.\ de\ 2026\,\ 19_24_46.png');">
+                <div class="p2-solution-icon-wrapper">
+                    <img src="icon/i2-Photoroom.png" alt="Ícone Manutenção">
+                </div>
+                <h3 class="p2-solution-box-title">Manutenção</h3>
+                <p class="p2-solution-box-text">Suporte técnico preventivo e corretivo para máxima performance dos equipamentos.</p>
+                <a href="https://wa.me/5517981397628?text=Tenho interesse em Controle de Acesso." target="_blank" class="p2-solution-btn"><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="p2-solution-box" style="--bg-image: url('imagem/ChatGPT\ Image\ 31\ de\ mai.\ de\ 2026\,\ 19_24_46.png');">
+                <div class="p2-solution-icon-wrapper">
+                    <img src="icon/i3-Photoroom.png" alt="Ícone Portaria">
+                </div>
+                <h3 class="p2-solution-box-title">Portaria Remota</h3>
+                <p class="p2-solution-box-text">Controle inteligente de visitantes, acessos e entregas à distância, com segurança e praticidade.</p>
+                <a href="https://wa.me/5517981397628?text=Tenho interesse em Alarmes Inteligentes." target="_blank" class="p2-solution-btn"><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="p2-solution-box" style="--bg-image: url('imagem/ChatGPT\ Image\ 31\ de\ mai.\ de\ 2026\,\ 19_24_46.png');">
+                <div class="p2-solution-icon-wrapper">
+                    <img src="icon/i4-Photoroom.png" alt="Ícone CFTV">
+                </div>
+                <h3 class="p2-solution-box-title">CFTV</h3>
+                <p class="p2-solution-box-text">Monitoramento por câmeras de alta definição com acesso remoto em tempo real.</p>
+                <a href="https://wa.me/5517981397628?text=Tenho interesse em Cercas Virtuais com IA." target="_blank" class="p2-solution-btn"><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="p2-solution-box" style="--bg-image: url('imagem/ChatGPT\ Image\ 31\ de\ mai.\ de\ 2026\,\ 19_24_46.png');">
+                <div class="p2-solution-icon-wrapper">
+                    <img src="icon/i5-Photoroom.png" alt="Ícone Alarme">
+                </div>
+                <h3 class="p2-solution-box-title">Alarmes</h3>
+                <p class="p2-solution-box-text">Sensores inteligentes e alertas imediatos contra invasões, incêndios e emergências.</p>
+                <a href="https://wa.me/5517981397628?text=Tenho interesse em Servidores Edge." target="_blank" class="p2-solution-btn"><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="p2-solution-box" style="--bg-image: url('imagem/ChatGPT\ Image\ 31\ de\ mai.\ de\ 2026\,\ 19_24_46.png');">
+                <div class="p2-solution-icon-wrapper">
+                    <img src="icon/i6-Photoroom.png" alt="Ícone Controle de Acesso">
+                </div>
+                <h3 class="p2-solution-box-title">Controle de Acesso</h3>
+                <p class="p2-solution-box-text">Gestão segura de entradas e saídas por biometria, tags e aplicativos com relatórios completos.</p>
+                <a href="https://wa.me/5517981397628?text=Tenho interesse em Conectividade Redundante." target="_blank" class="p2-solution-btn"><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <section class="p3-hero-outer" id="projects">
+        <div class="p3-hero-inner">
+            <div class="p3-hero-content">
+                <span class="p3-hero-tag">Instagram</span>
+                <h1>Siga a VTECH no Instagram</h1>
+                <div class="p3-title-dash-group">
+                    <span class="p3-dash-main"></span>
+                    <span class="p3-dash-dot"></span>
+                </div>
+                <p class="p3-hero-description">Acompanhe nossas novidades, dicas de segurança e o dia a dia da nossa empresa direto no seu feed.</p>
+            </div>
+            <div>
+                <a href="https://www.instagram.com/vtechriopreto/" target="_blank" class="p3-btn-saiba-mais">Ver Perfil</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="p3-gallery-section">
+        <div class="p3-gallery-carousel">
+            <script src="https://elfsightcdn.com/platform.js" async></script>
+            <div class="elfsight-app-e8784456-6830-4d12-a614-23e8b34b96b9" data-elfsight-app-lazy></div>
+        </div>
+    </section>
+
+    <section class="cftv-hero-section">
+        <div class="cftv-hero-left-wrapper">
+            <div class="cftv-hero-left-image"></div>
+            <div class="cftv-blue-bar">
+                <div class="cftv-blue-bar-content">
+                    <div class="cftv-blue-bar-icon">
+                        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+                    </div>
+                    <h3>Projetos e Soluções Aplicadas para o seu Negócio Tecnologia, inteligência e segurança trabalhando juntas para proteger o que realmente importa.</h3>
+                </div>
+                <a href="https://wa.me/5517981397628?text=Olá, gostaria de entrar em contato." class="cftv-btn-white" style="display:flex;align-items:center;">Saiba Mais</a>
+            </div>
+        </div>
+        
+        <div class="cftv-hero-right">
+            <span class="subtitle">Projetos</span>
+            <h2>Projetos Inteligentes e Exclusivos em Segurança</h2>
+            <div class="cftv-indicator-lines"><span></span><span></span><span></span></div>
+            <p class="description">A segurança moderna exige mais do que equipamentos isolados. A VTECH desenvolve projetos personalizados que integram monitoramento, controle de acesso, alarmes e CFTV em uma única solução inteligente, proporcionando mais proteção, eficiência e tranquilidade para residências, empresas e condomínios.</p>
+            
+            <div class="cftv-feature-item">
+                <div class="cftv-feature-icon">
+                    <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                </div>
+                <div class="cftv-feature-text">
+                    <h3>Projeto Personalizado</h3>
+                    <p>Cada projeto é desenvolvido de forma estratégica, considerando as características e necessidades específicas de cada cliente.</p>
+                </div>
+            </div>
+            
+            <div class="cftv-feature-item">
+                <div class="cftv-feature-icon">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                </div>
+                <div class="cftv-feature-text">
+                    <h3>Integração de Sistemas</h3>
+                    <p>Conectamos câmeras, alarmes, sensores e controle de acesso para criar um ambiente de segurança mais eficiente e completo.</p>
+                </div>
+            </div>
+            
+            <div class="cftv-feature-item">
+                <div class="cftv-feature-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                </div>
+                <div class="cftv-feature-text">
+                    <h3>Tecnologia e Eficiência</h3>
+                    <p>Utilizamos equipamentos modernos e soluções confiáveis que garantem alto desempenho, praticidade e proteção contínua.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cctv-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="subtitle">Sistema Online</span>
+                <h2>Gerenciamento Online do Seu Sistema de CCTV</h2>
+                <div class="header-desc">Tecnologia integrada para oferecer mais segurança, controle e praticidade no seu dia a dia.</div>
+                <div class="header-line"><span></span></div>
+            </div>
+
+            <div class="tabs-container">
+                <div class="tab-card active" data-target="aba-1">
+                    <svg viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9 0 .5 0 1 .1 1.5h2c-.1-.5-.1-1-.1-1.5 0-3.9 3.1-7 7-7s7 3.1 7 7c0 .8-.1 1.6-.4 2.3l1.8.8c.4-1 .6-2 .6-3.1 0-5-4-9-9-9zm-5 9c0-2.8 2.2-5 5-5s5 2.2 5 5c0 1.2-.4 2.3-1.1 3.1l1.4 1.4c1.1-1.2 1.7-2.7 1.7-4.5 0-3.9-3.1-7-7-7s-7 3.1-7 7c0 .5.1 1 .2 1.5h2.1c-.2-.5-.3-1-.3-1.5zm5-2c-1.7 0-3 1.3-3 3 0 .8.3 1.6.9 2.1l1.4-1.4c-.2-.2-.3-.5-.3-.7 0-.6.4-1 1-1s1 .4 1 1c0 .3-.1.6-.3.7l1.4 1.4c.6-.5.9-1.3.9-2.1 0-1.7-1.3-3-3-3z"/></svg>
+                    <span>Controle Inteligente de Acesso</span>
+                </div>
+                <div class="tab-card" data-target="aba-2">
+                    <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                    <span>CFTV Inteligente</span>
+                </div>
+                <div class="tab-card" data-target="aba-3">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    <span>Segurança Integrada</span>
+                </div>
+            </div>
+
+            <div class="content-wrapper">
+                <div id="aba-1" class="tab-content active layout-left">
+                    <div class="media-container">
+                        <img src="imagem/img controle int.png" alt="Controle Inteligente de Acesso">
+                    </div>
+                    <div class="text-container">
+                        <h3>Controle de Acesso</h3>
+                        <p class="description">
+                            <strong>Controle Inteligente de Acesso</strong><br>
+                            Gerencie entradas e saídas com biometria, reconhecimento facial, cartões, tags e aplicativos móveis.<br>
+                            Mais segurança e praticidade para empresas, condomínios e ambientes que exigem controle em tempo real.
+                        </p>
+                        <h4>Recursos:</h4>
+                        <ul class="features-list">
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Controle de acesso biométrico</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Reconhecimento facial</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Tags e cartões RFID</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Aplicativo Mobile</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Relatórios completos</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Liberação remota</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Histórico de acessos</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Integração com CFTV e alarmes</li>
+                        </ul>
+                        <a href="https://wa.me/5517981397628?text=Olá, desejo contratar agora o serviço de Reconhecimento." target="_blank" class="btn-contact">Contrate agora</a>
+                    </div>
+                </div>
+
+                <div id="aba-2" class="tab-content layout-right">
+                    <div class="media-container">
+                        <img src="imagem/img monitoramento.png" alt="Câmeras de Segurança CCTV">
+                    </div>
+                    <div class="text-container">
+                        <h3>CFTV Inteligente</h3>
+                        <p class="description">
+                            <strong>Monitoramento Inteligente</strong><br>
+                            Visualize seu patrimônio de qualquer lugar com imagens em alta definição e gravação contínua.<br>
+                            Receba notificações instantâneas e acompanhe tudo em tempo real pelo computador ou celular.
+                        </p>
+                        <h4>Recursos:</h4>
+                        <ul class="features-list">
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Sistemas HD e IP</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Visualização remota</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Gravação em nuvem</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Monitoramento 24 horas</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Analytics inteligente</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Detecção de movimento</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Notificações instantâneas</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Integração com alarmes</li>
+                        </ul>
+                        <a href="https://wa.me/5517981397628?text=Olá, desejo contratar agora o serviço de Segurança." target="_blank" class="btn-contact">Contrate Agora</a>
+                    </div>
+                </div>
+
+                <div id="aba-3" class="tab-content layout-right">
+                    <div class="media-container">
+                        <img src="imagem/img soluções.png" alt="Segurança CFTV">
+                    </div>
+                    <div class="text-container">
+                        <h3>Segurança Integrada</h3>
+                        <p class="description">
+                            <strong>Soluções Integradas</strong><br>
+                            Projetamos sistemas completos para proteger pessoas e patrimônios, unindo diversas tecnologias em uma única plataforma.
+                        </p>
+                        <h4>Recursos:</h4>
+                        <ul class="features-list">
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Sistemas de CFTV HD</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Controle de Acesso Biométrico</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Alarmes de Intrusão</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Cercas Perimetrais IA</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Servidores Edge Inteligentes</li>
+                            <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4"/></svg> Monitoramento Remoto 24/7</li>
+                        </ul>
+                        <a href="https://wa.me/5517981397628?text=Olá, desejo contratar agora o serviço de CFTV." target="_blank" class="btn-contact">Contrate Agora</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vtech-features-bar-container">
+                <div class="vtech-feature-bar-item">
+                    <div class="vtech-features-bar-icon"><i class="fa-solid fa-headset"></i></div>
+                    <div class="vtech-feature-bar-text">
+                        <h3>Central de Atendimento 24/7</h3>
+                        <p>Equipe especializada pronta para te atender.</p>
+                    </div>
+                </div>
+
+                <div class="vtech-bar-divider"></div>
+
+                <div class="vtech-feature-bar-item">
+                    <div class="vtech-features-bar-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="vtech-feature-bar-text">
+                        <h3>Tecnologia de ponta</h3>
+                        <p>Equipamentos modernos e confiáveis.</p>
+                    </div>
+                </div>
+
+                <div class="vtech-bar-divider"></div>
+
+                <div class="vtech-feature-bar-item">
+                    <div class="vtech-features-bar-icon"><i class="fa-solid fa-clock"></i></div>
+                    <div class="vtech-feature-bar-text">
+                        <h3>Atendimento 24/7</h3>
+                        <p>Suporte técnico sempre que precisar.</p>
+                    </div>
+                </div>
+
+                <div class="vtech-bar-divider"></div>
+
+                <div class="vtech-feature-bar-item">
+                    <div class="vtech-features-bar-icon"><i class="fa-solid fa-lock"></i></div>
+                    <div class="vtech-feature-bar-text">
+                        <h3>Acesso seguro</h3>
+                        <p>Proteção total de dados e informações.</p>
+                    </div>
+                </div>
+
+                <div class="vtech-bar-divider"></div>
+
+                <div class="vtech-feature-bar-item vtech-item-button-row">
+                    <div class="vtech-feature-bar-sub-item">
+                        <div class="vtech-features-bar-icon"><i class="fa-solid fa-phone-flip"></i></div>
+                        <div class="vtech-feature-bar-text">
+                            <h3>Gestão na palma da mão</h3>
+                            <p>Controle tudo pelo celular de onde estiver.</p>
+                        </div>
+                    </div>
+                    <a href="https://wa.me/5517981397628?text=Olá, vi os diferenciais da VTECH e gostaria de contratar agora!" target="_blank" class="vtech-btn-contract-now">
+                        Contrate Agora <i class="fa-solid fa-circle-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="p5-combined-section" id="contact">
+        <div class="p5-form-container">
+            <span class="p5-form-tag">Fale Conosco</span>
+            <h2 class="p5-form-title">Inicie Seu Projeto de Segurança</h2>
+            <div class="p5-indicator-center">
+                <span class="long"></span>
+                <span class="short"></span>
+            </div>
+            
+            <form class="p5-contact-form" id="whatsappForm">
+                <div class="p5-form-row">
+                    <div class="p5-form-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="nome" class="p5-input-field" placeholder="Seu Nome Completo" required>
+                    </div>
+                    <div class="p5-form-group">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="email" class="p5-input-field" placeholder="Seu E-mail Corporativo" required>
+                    </div>
+                </div>
+                <div class="p5-form-row">
+                    <div class="p5-form-group">
+                        <i class="fa-solid fa-building"></i>
+                        <input type="text" id="empresa" class="p5-input-field" placeholder="Nome da Sua Empresa" required>
+                    </div>
+                    <div class="p5-form-group">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="tel" id="telefone" class="p5-input-field" placeholder="Telefone / WhatsApp" required>
+                    </div>
+                </div>
+                <div class="p5-form-group">
+                    <i class="fa-solid fa-comment-dots"></i>
+                    <textarea id="mensagem" class="p5-input-field p5-textarea-field" placeholder="Descreva brevemente as necessidades de segurança do seu patrimônio..." required></textarea>
+                </div>
+                <button type="submit" class="p5-btn-submit">Enviar Solicitação Técnica</button>
+            </form>
+        </div>
+
+        <hr class="p5-separator-line">
+
+        <footer class="p5-main-footer">
+            <div class="p5-footer-section">
+                <img src="imagem/logotipo_branco.png" alt="VTECH Logo" class="p5-footer-logo-image">
+                <p class="p5-about-text">Segurança Inteligente para Proteger o que Realmente Importa</p>
+                <p class="p5-about-text">A VTECH Rio Preto é especializada em soluções completas de segurança eletrônica para residências, empresas e condomínios. </p>
+                <p class="p5-about-text">Desenvolvemos projetos personalizados que integram monitoramento, câmeras, alarmes e controle de acesso, oferecendo proteção eficiente, confiável e inteligente. </p>
+                <div class="p5-social-icons">
+                    <a href="https://www.facebook.com/vtechriopreto/?locale=pt_BR" target="_blank" class="p5-social-link"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/vtechriopreto/" target="_blank" class="p5-social-link"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            
+            <div class="p5-footer-section p5-footer-col-offset">
+                <h4>Nossas Soluções</h4>
+                <ul class="p5-footer-menu">
+                    <li><a href="#">Sistemas de CFTV HD</a></li>
+                    <li><a href="#">Controle de Acesso Biométrico</a></li>
+                    <li><a href="#">Alarmes de Alta Intrusão</a></li>
+                    <li><a href="#">Cercas Perimetrais IA</a></li>
+                    <li><a href="#">Servidores Edge Inteligentes</a></li>
+                </ul>
+            </div>
+            
+            <div class="p5-footer-section p5-footer-col-offset">
+                <h4>Sede Corporativa</h4>
+                <ul class="p5-contact-info-list">
+                    <li>
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>R. Santos Dumont - 79<br>Vila Ercilia, São José do Rio Preto - SP</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-phone"></i>
+                        <span>+55 (17) 98139-7628</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-envelope"></i>
+                        <span>contato@vtechriopreto.com.br</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="p5-footer-section p5-footer-col-offset">
+                <h4>Informativos Técnicos</h4>
+                <p class="p5-newsletter-desc">Assine para receber relatórios de riscos analíticos e atualizações tecnológicas de mercado.</p>
+                <form class="p5-newsletter-form" id="newsletterForm">
+                    <input type="email" id="newsletterEmail" class="p5-newsletter-input" placeholder="Seu e-mail profissional" required>
+                    <button type="submit" class="p5-btn-newsletter"><i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </footer>
+
+        <div class="p5-copyright-bar">
+            <p>&copy; 2026 VTECH Segurança Avançada S.A.</p>
+            <div class="p5-copyright-links">
+                <a href="#">Políticas de Privacidade</a>
+                <a href="#">Termos de Uso e Compliance</a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // ===== LÓGICA DO MENU MOBILE (HAMBURGER DRAWER) =====
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const navContainer = document.getElementById('navContainer');
+        const overlay = document.getElementById('menuOverlay');
+        const menuLinks = document.querySelectorAll('.p1-main-menu a');
+
+        function toggleMenu() {
+            navContainer.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        if(mobileBtn && overlay) {
+            mobileBtn.addEventListener('click', toggleMenu);
+            overlay.addEventListener('click', toggleMenu);
+            
+            menuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if(navContainer.classList.contains('active')) {
+                        toggleMenu();
+                    }
+                });
+            });
+        }
+
+        // ===== LÓGICA DO FORMULÁRIO DE CONTATO (WHATSAPP REDIRECT) =====
+        const form = document.getElementById('whatsappForm');
+        if(form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const nome = document.getElementById('nome').value;
+                const email = document.getElementById('email').value;
+                const empresa = document.getElementById('empresa').value;
+                const telefone = document.getElementById('telefone').value;
+                const msg = document.getElementById('mensagem').value;
+                
+                const textoFormatado = `*NOVA SOLICITAÇÃO TÉCNICA*\n\n` +
+                                       `*Nome:* ${nome}\n` +
+                                       `*E-mail:* ${email}\n` +
+                                       `*Empresa:* ${empresa}\n` +
+                                       `*Telefone:* ${telefone}\n\n` +
+                                       `*Mensagem:* ${msg}`;
+                
+                const url = `https://wa.me/5517981397628?text=${encodeURIComponent(textoFormatado)}`;
+                window.open(url, '_blank');
+            });
+        }
+
+        // ===== LÓGICA DA NEWSLETTER (WHATSAPP REDIRECT) =====
+        const newsletterForm = document.getElementById('newsletterForm');
+        if(newsletterForm) {
+            newsletterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const emailNews = document.getElementById('newsletterEmail').value;
+                const textoNewsletter = `Olá, gostaria de assinar a newsletter da VTECH.\n\n*Meu e-mail:* ${emailNews}`;
+                
+                const url = `https://wa.me/5517981397628?text=${encodeURIComponent(textoNewsletter)}`;
+                window.open(url, '_blank');
+            });
+        }
+
+        // ===== SISTEMA DE PLAYER DE VÍDEO CUSTOMIZADO =====
+        function initCustomVideoPlayer(wrapper) {
+            const video = wrapper.querySelector('video');
+            const bigPlayBtn = wrapper.querySelector('.video-big-play-btn');
+            const playPauseBtn = wrapper.querySelector('#heroPlayPauseBtn');
+            const volumeBtn = wrapper.querySelector('#heroVolumeBtn');
+            const fullscreenBtn = wrapper.querySelector('#heroFullscreenBtn');
+            const progressArea = wrapper.querySelector('#heroProgressArea');
+            const progressBar = wrapper.querySelector('#heroProgressBar');
+            const timeDisplay = wrapper.querySelector('#heroTimeDisplay');
+
+            if (!video) return;
+
+            function togglePlay() {
+                if (video.paused) {
+                    video.play();
+                    wrapper.classList.remove('paused');
+                    wrapper.classList.add('playing');
+                    bigPlayBtn.classList.remove('paused');
+                    bigPlayBtn.classList.add('playing');
+                    if(playPauseBtn) playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                } else {
+                    video.pause();
+                    wrapper.classList.remove('playing');
+                    wrapper.classList.add('paused');
+                    bigPlayBtn.classList.remove('playing');
+                    bigPlayBtn.classList.add('paused');
+                    if(playPauseBtn) playPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                }
+            }
+
+            if(bigPlayBtn) bigPlayBtn.addEventListener('click', togglePlay);
+            if(playPauseBtn) playPauseBtn.addEventListener('click', togglePlay);
+            video.addEventListener('click', togglePlay);
+
+            video.addEventListener('timeupdate', (e) => {
+                let current = e.target.currentTime;
+                let duration = e.target.duration;
+                if(isNaN(duration)) return;
+
+                let progressWidth = (current / duration) * 100;
+                progressBar.style.width = `${progressWidth}%`;
+
+                let currentMin = Math.floor(current / 60);
+                let currentSec = Math.floor(current % 60);
+                let durationMin = Math.floor(duration / 60);
+                let durationSec = Math.floor(duration % 60);
+                
+                if(currentSec < 10) currentSec = `0${currentSec}`;
+                if(durationSec < 10) durationSec = `0${durationSec}`;
+                if(currentMin < 10) currentMin = `0${currentMin}`;
+                if(durationMin < 10) durationMin = `0${durationMin}`;
+
+                timeDisplay.innerText = `${currentMin}:${currentSec} / ${durationMin}:${durationSec}`;
+            });
+
+            if(progressArea) {
+                progressArea.addEventListener('click', (e) => {
+                    let progressWidth = progressArea.clientWidth;
+                    let clickedOffsetX = e.offsetX;
+                    let songDuration = video.duration;
+                    
+                    video.currentTime = (clickedOffsetX / progressWidth) * songDuration;
+                    if(video.paused) togglePlay();
+                });
+            }
+
+            if(volumeBtn) {
+                volumeBtn.addEventListener('click', () => {
+                    video.muted = !video.muted;
+                    if(video.muted) {
+                        volumeBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+                    } else {
+                        volumeBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+                    }
+                });
+            }
+
+            if(fullscreenBtn) {
+                fullscreenBtn.addEventListener('click', () => {
+                    if(!document.fullscreenElement) {
+                        if(wrapper.requestFullscreen) {
+                            wrapper.requestFullscreen();
+                        } else if(wrapper.webkitRequestFullscreen) {
+                            wrapper.webkitRequestFullscreen();
+                        }
+                        fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress"></i>';
+                    } else {
+                        if(document.exitFullscreen) {
+                            document.exitFullscreen();
+                        }
+                        fullscreenBtn.innerHTML = '<i class="fa-solid fa-expand"></i>';
+                    }
+                });
+            }
+
+            video.addEventListener('ended', () => {
+                wrapper.classList.remove('playing');
+                wrapper.classList.add('paused');
+                bigPlayBtn.classList.remove('playing');
+                bigPlayBtn.classList.add('paused');
+                if(playPauseBtn) playPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                progressBar.style.width = '0%';
+            });
+        }
+
+        const heroWrapper = document.getElementById('heroVideoWrapper');
+        if(heroWrapper) initCustomVideoPlayer(heroWrapper);
+
+        // ===== LÓGICA INTERATIVA DAS ABAS DA SEÇÃO CFTV =====
+        const tabs = document.querySelectorAll(".cctv-section .tab-card");
+        const contents = document.querySelectorAll(".cctv-section .tab-content");
+
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                tabs.forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+
+                contents.forEach(content => content.classList.remove("active"));
+                const targetId = tab.getAttribute("data-target");
+                const targetElement = document.getElementById(targetId);
+                if(targetElement) targetElement.classList.add("active");
+            });
+        });
+
+        // ===== SLIDER NATIVO AUTOMÁTICO (HERO TOPO) =====
+        const slides = document.querySelectorAll('.p1-hero-section');
+        const dots = document.querySelectorAll('.p1-hero-slider-dot');
+        const nextBtn = document.getElementById('p1NextSlide');
+        const prevBtn = document.getElementById('p1PrevSlide');
+        let currentSlide = 0;
+        let slideInterval = setInterval(nextSlideAction, 6000);
+
+        function updateSlidePosition() {
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            if(slides[currentSlide] && dots[currentSlide]) {
+                slides[currentSlide].classList.add('active');
+                dots[currentSlide].classList.add('active');
+            }
+        }
+        
+        function nextSlideAction(e) { 
+            if(e) e.preventDefault(); 
+            currentSlide = (currentSlide + 1) % slides.length; 
+            updateSlidePosition(); 
+            resetInterval(); 
+        }
+        
+        function prevSlideAction(e) { 
+            if(e) e.preventDefault(); 
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length; 
+            updateSlidePosition(); 
+            resetInterval(); 
+        }
+        
+        function resetInterval() { 
+            clearInterval(slideInterval); 
+            slideInterval = setInterval(nextSlideAction, 6000); 
+        }
+        
+        if(nextBtn && prevBtn) { 
+            nextBtn.addEventListener('click', nextSlideAction); 
+            prevBtn.addEventListener('click', prevSlideAction); 
+        }
+        
+        dots.forEach(dot => { 
+            dot.addEventListener('click', function() { 
+                currentSlide = parseInt(this.getAttribute('data-index')); 
+                updateSlidePosition(); 
+                resetInterval(); 
+            }); 
+        });
+    });
+    </script>
+</body>
+</html>
